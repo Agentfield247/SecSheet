@@ -41,6 +41,7 @@ export const metadata = {
   creator: "Muhammed Bamidele",
   publisher: "Built by Ayofe",
   alternates: { canonical: "/" },
+  verification: { google: "bqhhccQrSEcyNY1aSyWpGLFD2CzBlxk9F7Zgkz1EcH0" },
   robots: {
     index: true,
     follow: true,
