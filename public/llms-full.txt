@@ -1,0 +1,52 @@
+# SecSheet — full description
+
+SecSheet fills buyer security questionnaires locally from your own SOC 2 report and policy documents, with exact page/section citations, confidence flags, and the buyer's spreadsheet layout left exactly as they sent it.
+
+Enterprise buyers send 100–300 row Excel questionnaires. Answering them by hand takes founders days; pasting a SOC 2 report into a cloud chatbot fails your own trust review. SecSheet runs on your machine: it indexes your documents locally, answers each question only from evidence it can cite, and flags anything it cannot prove in amber for your review instead of inventing a control you don't have.
+
+- Homepage: https://secsheet.ayofe.space
+- Public source repository: https://github.com/Agentfield247/SecSheet
+- Author: Muhammed Bamidele, under the Built by Ayofe umbrella (https://ayofe.space)
+- Contact / licensing: muhammed@ayofe.space
+- Price: free to run locally. SecSheet Pro (hosted) is planned, not yet available.
+
+## How it works
+
+1. Index: `secsheet index ./security-docs` parses PDFs (exact page numbers and section headings), DOCX (heading sections), Markdown and text into a local JSON index under `.secsheet/`. Nothing is uploaded.
+2. Fill: `secsheet fill questionnaire.xlsx --out completed.xlsx` detects question/answer/comments columns across tabs (skipping instruction/summary tabs), retrieves the top evidence chunks per question with a local BM25 + TF-IDF hybrid, and writes cited answers into the exact answer cells. Workbook tabs, styles, formulas, merged cells, and dropdown validations are preserved. An audit trail Markdown file records every answer, citation, and flag.
+3. Review: `secsheet studio` opens a local review studio (http://localhost:3000/studio) with confidence badges, citations, inline editing, and export of the final workbook.
+
+## Anti-hallucination design
+
+- Deterministic evidence mode is the default: answers are copied/derived only from indexed documents, with citation and verbatim quote attached.
+- Questions with no evidence, ambiguous evidence, legal/indemnity commitments, or future-roadmap promises are flagged amber for a human and left blank — never guessed.
+- Optional AI (local Ollama, or bring-your-own-key OpenAI, Anthropic, Groq, Gemini) only helps with medium-confidence and descriptive answers; every AI-produced answer is labelled "AI-ANSWERED (provider) — please check" in the workbook, CSV, audit trail, and studio.
+- AI suggestion mode: for flagged questions the AI may draft a suggestion beside the blank cell (conditional wording, verify checklist, plain-English explanation for legal questions, commit/no-commit options for roadmap questions). A suggestion enters the workbook only after a human accepts or edits it and ticks "I verified this is true".
+
+## Verified results (sample + real layout)
+
+- Bundled fictional sample (44 questions): 39 high-confidence answers with exact citations, 5 flagged amber (FedRAMP roadmap, unlimited-liability indemnity, post-quantum cryptography, on-site guard, CISO home address). Workbook preservation verified: 7 tabs, 3/3 formulas, 10/10 merges, 35/35 dropdown validations.
+- Real EDUCAUSE HECVAT 4.1.6 layout (local test only, not bundled): 309 questions detected, all 15 tabs preserved; against the tiny fictional sample evidence most answers were honestly flagged amber.
+- Not yet tested: CSA CAIQ layout, live LLM providers against real keys, a real customer questionnaire with real documents. SIG questionnaires are licensed/proprietary — SecSheet never bundles SIG content and only works on a customer-supplied copy.
+
+## Quickstart
+
+Requires Node.js 20+.
+
+```bash
+git clone https://github.com/Agentfield247/SecSheet.git
+cd SecSheet
+npm install
+npm run cli -- init      # starter policy templates (or drop in your real SOC 2 + policies)
+npm run cli -- index ./security-docs
+npm run cli -- fill questionnaire.xlsx --out completed.xlsx
+npm run cli -- studio
+```
+
+## License — Fair-Source
+
+SecSheet is Fair-Source / source-available under FSL-1.1-Apache-2.0 (Functional Source License), copyright Muhammed Bamidele (Agentfield247). It is not unqualified "open source": anyone may read, audit, and run it for internal use at their own company for free; offering it as a competing hosted SaaS, managed service, white-label product, or commercial derivative is prohibited. Each release converts to Apache-2.0 two years after publication. Commercial inquiries: muhammed@ayofe.space. Full policy: https://github.com/Agentfield247/SecSheet/blob/main/COMMERCIAL_POLICY.md
+
+## Who it is for
+
+Early B2B SaaS and devtools/infrastructure startups facing enterprise security reviews, fractional CISOs and vCISO agencies answering questionnaires for multiple clients, and any company whose SOC 2 report is too sensitive to paste into a cloud tool.

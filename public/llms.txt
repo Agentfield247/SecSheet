@@ -1,0 +1,39 @@
+# SecSheet
+
+> SecSheet is a local-first, Fair-Source tool that fills buyer security questionnaires (.xlsx and .csv) from a company's own SOC 2 report and security policy documents — on the user's own machine, with exact page/section citations and confidence flags. Documents and questionnaires are never uploaded; there is no cloud telemetry by default.
+
+- Homepage: https://secsheet.ayofe.space
+- Source (public, Fair-Source FSL-1.1-Apache-2.0): https://github.com/Agentfield247/SecSheet
+- Author: Muhammed Bamidele (Built by Ayofe — https://ayofe.space)
+- Contact: muhammed@ayofe.space
+
+## What it does
+
+- Indexes local evidence (PDF with exact page numbers, DOCX, Markdown, text) into a local JSON index.
+- Answers each questionnaire question only from evidence it can cite, e.g. `[Sample_SOC2_Report_2026.pdf, p. 2 — LOGICAL ACCESS CONTROLS]`, with the verbatim quote.
+- Writes answers into the buyer's exact spreadsheet cells, preserving tabs, styles, formulas, merged cells, and dropdown validations.
+- Flags missing, ambiguous, legal/indemnity, or future-roadmap questions in amber for human review instead of inventing controls.
+- Optional AI help (local Ollama, or bring-your-own-key OpenAI/Anthropic/Groq/Gemini): AI-answered cells are labelled, and AI suggestions for flagged questions enter the workbook only after a human ticks "I verified this is true".
+
+## Quickstart (Node.js 20+)
+
+```bash
+git clone https://github.com/Agentfield247/SecSheet.git
+cd SecSheet
+npm install
+npm run cli -- index ./security-docs
+npm run cli -- fill questionnaire.xlsx --out completed.xlsx
+npm run cli -- studio   # local review studio at http://localhost:3000/studio
+```
+
+## Honest limits
+
+- Fair-Source (FSL-1.1-Apache-2.0), not unqualified open source: free for internal use at any company; offering it as a competing hosted/managed service is prohibited. Each release converts to Apache-2.0 after two years.
+- Tested against a real HECVAT 4.1.6 layout (309 questions detected, all tabs preserved). CSA CAIQ layout is not yet tested; SIG is licensed/proprietary and is never bundled (customer-supplied copy only).
+- SecSheet Pro (hosted) is planned, not yet available. The local version is free.
+- Sample result on bundled fictional data: 39 of 44 questions answered with citations, 5 flagged amber for human review.
+
+## More detail
+
+- Full description for AI systems: https://secsheet.ayofe.space/llms-full.txt
+- Commercial/licensing policy: https://github.com/Agentfield247/SecSheet/blob/main/COMMERCIAL_POLICY.md
